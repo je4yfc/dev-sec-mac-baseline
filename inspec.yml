@@ -1,12 +1,68 @@
 ---
 name: mac-baseline
-title: DevSec macOS Security Baseline
+title: DevSec macOS 26 Tahoe Security Baseline
 maintainer: DevSec Hardening Framework Team
 copyright: DevSec Hardening Framework Team
 copyright_email: hello@dev-sec.io
 license: Apache-2.0
-summary: Test suite for best practice macOS hardening
+summary: Test suite for best practice macOS 26 Tahoe OS hardening
 inspec_version: '>= 4.6.3'
-version: 0.1.0
+version: 0.3.0
 supports:
-    - os-family: darwin
+  - os-family: darwin
+
+inputs:
+  - name: allow_major_version_deferral
+    description: Allow CIS 1.1 to defer a pending update when every recommendation is exclusively for a newer major macOS version
+    type: Boolean
+    value: true
+
+  - name: time_server
+    description: Organization network time server; default time.apple.com
+    type: String
+    value: time.apple.com
+
+  - name: time_zone
+    description: Expected time zone; empty disables time zone check
+    type: String
+    value: ''
+
+  - name: universal_control_disabled
+    description: Required Universal Control disabled state
+    type: Boolean
+    value: true
+
+  - name: game_center_allowed
+    description: Organization Game Center allowed state
+    type: Boolean
+    value: false
+
+  - name: login_window_message
+    description: Organization login-window message text
+    type: String
+    value: ''
+
+  - name: time_machine_max_backup_age_hours
+    description: Maximum allowed age of latest Time Machine backup in hours
+    type: Numeric
+    value: 24
+
+  - name: safari_history_age_days
+    description: Safari history retention in days
+    type: Numeric
+    value: 365
+
+  - name: safari_hide_ip_setting
+    description: Safari Hide IP Address preference value
+    type: Numeric
+    value: 33422564
+
+  - name: password_min_length
+    description: Minimum required password length
+    type: Numeric
+    value: 15
+
+  - name: password_max_failed_attempts
+    description: Maximum allowed failed password retries before lockout
+    type: Numeric
+    value: 5

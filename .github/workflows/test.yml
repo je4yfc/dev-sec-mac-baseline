@@ -2,12 +2,36 @@ name: Test
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, main ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, main ]
+  workflow_dispatch:
   schedule:
     - cron: '0 6 * * *'
 
 jobs:
-  test:
-    uses: dev-sec/.github/.github/workflows/baseline-test.yml@main
+  mac-baseline-test:
+    name: Validate & Scan mac-baseline on macOS Runner
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Install Chef InSpec
+        run: |
+          curl -L https://omnitruck.chef.io/install.sh | sudo bash -s -- -P inspec
+
+      - name: Validate Ruby syntax
+        run: ruby -c controls/*.rb
+
+      - name: Validate InSpec Profile
+        run: CHEF_LICENSE="accept-silent" inspec check .
+
+      - name: Execute InSpec Scan on macOS runner
+        run: CHEF_LICENSE="accept-silent" inspec exec .
+        continue-on-error: true

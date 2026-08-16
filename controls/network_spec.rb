@@ -86,8 +86,9 @@ control 'network-06' do
   desc 'Ensure the timed daemon is running to maintain accurate system clock.'
   ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.3.2.2'
 
-  describe command('/bin/launchctl list') do
-    its('stdout') { should match(/com\.apple\.timed/) }
+  describe launchd_service('com.apple.timed') do
+    it { should be_running }
+    it { should be_enabled }
   end
 end
 

@@ -67,12 +67,15 @@ end
 control 'sharing-05' do
   impact 1.0
   title 'Ensure Remote Management Is Disabled'
-  desc 'Ensure Apple Remote Desktop (ARD) Remote Management agent is disabled.'
+  desc 'Ensure Apple Remote Desktop (ARD) Remote Management is disabled and inactive.'
   ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.3.3.5'
 
-  describe launchd_service('com.apple.RemoteDesktop') do
-    it { should_not be_running }
-    it { should_not be_enabled }
+  describe file('/Library/Application Support/Apple/Remote Desktop/RemoteManagement.launchd') do
+    it { should_not exist }
+  end
+
+  describe command('/bin/ps -ef | /usr/bin/grep -E "[A]RDAgent"') do
+    its('stdout.strip') { should be_empty }
   end
 end
 

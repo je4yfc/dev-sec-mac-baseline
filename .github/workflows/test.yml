@@ -24,7 +24,10 @@ jobs:
           bundler-cache: true
 
       - name: Validate Ruby syntax
-        run: ruby -c controls/*.rb
+        run: |
+          for file in controls/*.rb libraries/*.rb; do
+            ruby -c "$file"
+          done
 
       - name: Validate InSpec Profile
         run: bundle exec cinc-auditor check .

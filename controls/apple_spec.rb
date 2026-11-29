@@ -17,11 +17,17 @@
 # limitations under the License.
 #
 
+only_if('macOS 26 or newer') { os.release.to_i >= 26 }
+
+local_users = users.where { uid >= 500 && uid < 65_534 && !%w(Guest Shared).include?(username) }.usernames
+
 control 'apple-01' do
   impact 1.0
   title 'Audit iCloud Passwords & Keychain'
   desc 'Review iCloud Passwords & Keychain synchronization against organizational requirements.'
-  ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.1.1.1'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.1.1.1', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.1.1.1', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '2'
 
   describe 'iCloud Passwords & Keychain configuration' do
     it('requires manual review') do
@@ -34,7 +40,9 @@ control 'apple-02' do
   impact 1.0
   title 'Audit iCloud Drive'
   desc 'Review iCloud Drive usage against organizational data governance requirements.'
-  ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.1.1.2'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.1.1.2', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.1.1.2', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '2'
 
   describe 'iCloud Drive configuration' do
     it('requires manual review') do
@@ -47,14 +55,12 @@ control 'apple-03' do
   impact 1.0
   title 'Ensure iCloud Drive Document and Desktop Sync Is Disabled'
   desc 'Ensure automatic synchronization of Desktop and Documents folders to iCloud Drive is disabled.'
-  ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.1.1.3'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.1.1.3', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.1.1.3', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '2'
 
-  describe command(%q(/usr/bin/osascript -l JavaScript -e "$.NSUserDefaults.alloc.initWithSuiteName('com.apple.finder').objectForKey('FXICloudDriveDesktop').js")) do
-    its('stdout.strip') { should_not eq 'true' }
-  end
-
-  describe command(%q(/usr/bin/osascript -l JavaScript -e "$.NSUserDefaults.alloc.initWithSuiteName('com.apple.finder').objectForKey('FXICloudDriveDocuments').js")) do
-    its('stdout.strip') { should_not eq 'true' }
+  describe macos_preference('com.apple.applicationaccess', 'allowCloudDesktopAndDocuments') do
+    its('value') { should eq false }
   end
 end
 
@@ -62,7 +68,9 @@ control 'apple-04' do
   impact 1.0
   title 'Audit Security Keys Used With Apple Accounts'
   desc 'Review security key requirements for Apple Accounts.'
-  ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.1.1.4'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.1.1.4', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.1.1.4', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '2'
 
   describe 'Apple Account Security Keys' do
     it('requires manual review') do
@@ -75,7 +83,9 @@ control 'apple-05' do
   impact 1.0
   title 'Audit Freeform Sync to iCloud'
   desc 'Review iCloud Freeform whiteboard synchronization against organizational rules.'
-  ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.1.1.5'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.1.1.5', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.1.1.5', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '2'
 
   describe 'Freeform iCloud Sync' do
     it('requires manual review') do
@@ -88,7 +98,9 @@ control 'apple-06' do
   impact 1.0
   title 'Audit Find My Mac'
   desc 'Review Find My Mac device tracking usage against organizational MDM requirements.'
-  ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.1.1.6'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.1.1.6', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.1.1.6', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '2'
 
   describe 'Find My Mac configuration' do
     it('requires manual review') do
@@ -97,27 +109,20 @@ control 'apple-06' do
   end
 end
 
-control 'apple-07' do
-  impact 1.0
-  title 'Audit App Store Password Settings'
-  desc 'Review App Store password grace period settings.'
-  ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.1.2'
-
-  describe 'App Store Password settings' do
-    it('requires manual review') do
-      skip 'Verify App Store purchase password requirements in System Settings > Apple Account > Media & Purchases.'
-    end
-  end
-end
-
 control 'apple-08' do
   impact 1.0
   title 'Ensure External Intelligence Extensions Is Disabled'
   desc 'Ensure integration with third-party external generative AI services is disabled.'
-  ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.5.1.1'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.5.1.2', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.5.1.2', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '1'
 
-  describe command(%q(/usr/bin/osascript -l JavaScript -e "$.NSUserDefaults.alloc.initWithSuiteName('com.apple.applicationaccess').objectForKey('allowExternalIntelligenceIntegrations').js")) do
-    its('stdout.strip') { should eq 'false' }
+  describe macos_preference('com.apple.applicationaccess', 'allowExternalIntelligenceIntegrations') do
+    its('value') { should eq false }
+  end
+
+  describe macos_preference('com.apple.applicationaccess', 'allowExternalIntelligenceIntegrationsSignIn') do
+    its('value') { should eq false }
   end
 end
 
@@ -125,10 +130,12 @@ control 'apple-09' do
   impact 1.0
   title 'Ensure Writing Tools Is Disabled'
   desc 'Ensure Apple Intelligence Writing Tools feature is disabled.'
-  ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.5.1.2'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.5.1.3', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.5.1.3', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '1'
 
-  describe command(%q(/usr/bin/osascript -l JavaScript -e "$.NSUserDefaults.alloc.initWithSuiteName('com.apple.applicationaccess').objectForKey('allowWritingTools').js")) do
-    its('stdout.strip') { should eq 'false' }
+  describe macos_preference('com.apple.applicationaccess', 'allowWritingTools') do
+    its('value') { should eq false }
   end
 end
 
@@ -136,10 +143,12 @@ control 'apple-10' do
   impact 1.0
   title 'Ensure Mail Summarization Is Disabled'
   desc 'Ensure Apple Intelligence Mail summarization feature is disabled.'
-  ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.5.1.3'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.5.1.4', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.5.1.4', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '1'
 
-  describe command(%q(/usr/bin/osascript -l JavaScript -e "$.NSUserDefaults.alloc.initWithSuiteName('com.apple.applicationaccess').objectForKey('allowMailSummary').js")) do
-    its('stdout.strip') { should eq 'false' }
+  describe macos_preference('com.apple.applicationaccess', 'allowMailSummary') do
+    its('value') { should eq false }
   end
 end
 
@@ -147,10 +156,16 @@ control 'apple-11' do
   impact 1.0
   title 'Ensure Notes Summarization Is Disabled'
   desc 'Ensure Apple Intelligence Notes transcription & summarization feature is disabled.'
-  ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.5.1.4'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.5.1.5', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.5.1.5', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '1'
 
-  describe command(%q(/usr/bin/osascript -l JavaScript -e "$.NSUserDefaults.alloc.initWithSuiteName('com.apple.applicationaccess').objectForKey('allowNotesTranscriptionSummary').js")) do
-    its('stdout.strip') { should eq 'false' }
+  describe macos_preference('com.apple.applicationaccess', 'allowNotesTranscription') do
+    its('value') { should eq false }
+  end
+
+  describe macos_preference('com.apple.applicationaccess', 'allowNotesTranscriptionSummary') do
+    its('value') { should eq false }
   end
 end
 
@@ -158,10 +173,12 @@ control 'apple-12' do
   impact 1.0
   title 'Ensure Siri Is Disabled'
   desc 'Ensure Siri assistant is disabled.'
-  ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.5.2.1'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.5.2.1', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.5.2.1', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '1'
 
-  describe command(%q(/usr/bin/osascript -l JavaScript -e "$.NSUserDefaults.alloc.initWithSuiteName('com.apple.applicationaccess').objectForKey('allowAssistant').js")) do
-    its('stdout.strip') { should eq 'false' }
+  describe macos_preference('com.apple.applicationaccess', 'allowAssistant') do
+    its('value') { should eq false }
   end
 end
 
@@ -169,9 +186,52 @@ control 'apple-13' do
   impact 1.0
   title 'Ensure Listen for (Siri) Is Disabled'
   desc 'Ensure Siri voice trigger listening is disabled.'
-  ref 'CIS Apple macOS 26 Tahoe Benchmark v1.0.0, recommendation 2.5.2.2'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.5.2.2', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.5.2.2', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '1'
 
-  describe command(%q(/usr/bin/osascript -l JavaScript -e "$.NSUserDefaults.alloc.initWithSuiteName('com.apple.Siri').objectForKey('VoiceTriggerUserEnabled').js")) do
-    its('stdout.strip') { should eq 'false' }
+  local_users.each do |username|
+    describe macos_preference('com.apple.Siri', 'VoiceTriggerUserEnabled', username) do
+      its('value') { should be_in [false, 0] }
+    end
+  end
+end
+
+control 'apple-14' do
+  impact 1.0
+  title 'Configure Access Apple Private Cloud Compute for Organizational Compliance'
+  desc 'Configure Access Apple Private Cloud Compute for Organizational Compliance.'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.5.1.1', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.5.1.1', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '2'
+
+  describe 'Organizational review' do
+    skip 'Review PCC access against organizational policy, including network controls; hosts-file entries alone do not establish effective blocking.'
+  end
+end
+
+control 'apple-15' do
+  impact 1.0
+  title 'Ensure Safari Reader Summarization Is Disabled'
+  desc 'Ensure Safari Reader Summarization Is Disabled.'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.5.1.6', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.5.1.6', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '1'
+
+  describe macos_preference('com.apple.applicationaccess', 'allowSafariSummary') do
+    its('value') { should eq false }
+  end
+end
+
+control 'apple-16' do
+  impact 1.0
+  title 'Ensure Mail Smart Replies Is Disabled'
+  desc 'Ensure Mail Smart Replies Is Disabled.'
+  ref 'CIS Apple macOS 27 Golden Gate Benchmark v1.0.0, recommendations 2.5.1.7', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  ref 'CIS Apple macOS 26 Tahoe Benchmark v2.0.0, recommendations 2.5.1.7', url: 'https://www.cisecurity.org/benchmark/apple_os'
+  tag 'level': '1'
+
+  describe macos_preference('com.apple.applicationaccess', 'allowMailSmartReplies') do
+    its('value') { should eq false }
   end
 end

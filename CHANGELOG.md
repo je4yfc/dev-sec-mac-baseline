@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.4.0] (2026-11-29)
+
+- Align recommendation mappings with CIS macOS 27 Golden Gate v1.0.0 and macOS 26 Tahoe v2.0.0; retain Tahoe-only Intel controls.
+- Add shared utilities for macOS configuration and security checks.
+
 ## [0.3.0] (2026-08-11)
 
 - Align the profile with CIS Apple macOS 26 Tahoe Benchmark v1.0.0 Level 1 and Level 2

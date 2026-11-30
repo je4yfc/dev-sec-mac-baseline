@@ -31,6 +31,10 @@ control 'audit-01' do
     it { should be_running }
     it { should be_enabled }
   end
+  describe command('/usr/sbin/audit -c') do
+    its('exit_status') { should eq 0 }
+    its('stdout') { should match(/\bAUC_AUDITING\b/) }
+  end
 end
 
 control 'audit-02' do

@@ -453,7 +453,7 @@ control 'security-29' do
   describe 'Readable nonempty login banner' do
     subject do
       banners.any? do |banner|
-        banner.file? && banner.size.positive? && banner.readable?('others') && !banner.writable?('others')
+        banner.file? && banner.size.positive? && banner.readable?('others', nil) && !banner.writable?('others', nil)
       end
     end
     it { should eq true }
